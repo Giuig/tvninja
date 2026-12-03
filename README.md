@@ -23,7 +23,7 @@ IPTV / M3U8 player built with Flutter. Watch live TV channels on Android and in 
 
 ## Try it Online
 
-**[Launch tvninja](https://giuig.github.io/tvninja/)**
+[![Launch tvninja](https://img.shields.io/badge/Launch%20tvninja-3F5189?style=for-the-badge)](https://giuig.github.io/tvninja/)
 
 > Some streams may not work in the browser due to CORS restrictions.
 
