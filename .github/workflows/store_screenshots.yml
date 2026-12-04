@@ -1,0 +1,45 @@
+name: Store screenshots
+
+# Thin shim. The job body (profile APK, Pixel 4a-profile emulator in SystemUI demo
+# mode, capture script, summary and artifact upload) lives in ninja_material's shared
+# store-screenshots.yml, so auraninja, tvninja and decisioninja take their pictures
+# the same way and a demo-mode fix is made once instead of once per app.
+#
+# Never runs on ordinary pull requests: only on manual dispatch and on a PR carrying
+# the `screenshots` label (the `if` on the job below). This app owns the trigger
+# (underscore = this repo's own trigger); the shared workflow (hyphen) declares none.
+# Nothing under metadata/ is touched; the pictures are a run artifact only.
+# A workflow_dispatch shim cannot be dispatched until it is on the default branch, so
+# the labelled pull request is the way to a first run.
+#
+# No concurrency block here on purpose: the shared workflow sets its own group, and a
+# caller using the same group would cancel the job it calls.
+#
+# theme-probe is deliberately off, and this is a known gap rather than a value still
+# to be measured. The first capture run printed `E2E_METRIC theme_primary=ffbac3ff`,
+# so the probe colour would be bac3ff - but run against the captured pictures it
+# finds 410 such pixels on 04_player and none on the other three, against a floor of
+# 500. This app paints its resolved primary only in small accents (indigo on a dark
+# blue-grey surface); decisioninja's pink primary fills 67k-140k pixels a shot, which
+# is the shape the floor assumes. Enabling it here would fail all four correct
+# pictures, so the wallpaper-palette check is left to seed-assert alone, which does
+# catch the seed moving in lib/main.dart.
+on:
+  workflow_dispatch:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+
+permissions:
+  contents: read
+
+jobs:
+  shots:
+    # A pull request runs only with the `screenshots` label.
+    if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'screenshots')
+    uses: Giuig/ninja_material/.github/workflows/store-screenshots.yml@main
+    with:
+      app-name: tvninja
+      package: io.github.giuig.tvninja
+      expected-shots: 4
+      theme-probe: ''
+      seed-assert: 'defaultSeedColor: Colors.indigo.shade400'

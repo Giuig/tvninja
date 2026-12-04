@@ -27,3 +27,22 @@ features:
   - "**Google-Free** — no Google Play Services required, fully FOSS"
 kofi_url: https://ko-fi.com/giuig
 kofi_description: "I make FOSS apps in my free time, a coffee would help me keep them going!"
+
+# App icon, floated right of the title in the README.
+icon: metadata/android/en-US/images/icon.png
+
+# The Fastlane metadata files any store listing would serve — the README adds no
+# image files of its own. All four are shown: each is a different screen and none
+# reads like another at this size.
+# At width 200 all four sit on one row in GitHub's widest README column (838px)
+# and stay exactly 200px wide down to a 310px mobile column.
+screenshot_width: 200
+screenshots:
+  - file: metadata/android/en-US/images/phoneScreenshots/01_home.png
+    caption: "Your favorite channels"
+  - file: metadata/android/en-US/images/phoneScreenshots/02_playlists.png
+    caption: "Add any M3U playlist"
+  - file: metadata/android/en-US/images/phoneScreenshots/03_channels.png
+    caption: "Browse your channels"
+  - file: metadata/android/en-US/images/phoneScreenshots/04_player.png
+    caption: "Play M3U8 streams"
