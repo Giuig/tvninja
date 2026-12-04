@@ -1,0 +1,3 @@
+Sound mode now plays through the same kind of audio output as video, so the device's own equaliser and volume processing apply to it the way they already did to video
+Web: channels that need the proxy now play, playlists and segments alike
+Web: a malformed stream address no longer takes the player down, including for channels that never use the proxy
