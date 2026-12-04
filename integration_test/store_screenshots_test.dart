@@ -29,61 +29,255 @@ import 'package:tvninja/pages/player_page.dart';
 
 import 'support/boot.dart';
 
-const _playlistId = 'store_shots_playlist';
-const _playlistName = 'Italia TV';
+const _playlistId = 'store_shots_usa';
+const _playlistName = 'USA Live TV';
+const _newsPlaylistId = 'store_shots_news';
+const _moviesPlaylistId = 'store_shots_movies';
 
-/// The channel the player picture plays: a live iptv-org stream (it.m3u).
-/// UNVERIFIED in the player until the first run; a dead stream fails the run.
-const _playerChannelName = '70-80 TV';
+/// The channel the player picture plays: ABC News Live's own Akamai CMAF manifest,
+/// taken from iptv-org's us.m3u. The only channel here that has to stream, and the
+/// one the test fails on if it does not. Checked on 2026-12-04: its variant playlist
+/// was rolling a media sequence, so the stream was live off-device that day. Whether it
+/// reaches the emulator and paints a frame is what this test's own assertion settles.
+const _playerChannelName = 'ABC News Live';
 
-Channel _ch(String name, String url, String? logo, String group) => Channel(
+Channel _ch(String name, String url, String? logo, String group,
+        {String playlistId = _playlistId}) =>
+    Channel(
       name: name,
       url: url,
       logo: logo,
       group: group,
-      playlistId: _playlistId,
+      playlistId: playlistId,
     );
 
-/// Real channels and real logo URLs from iptv-org's Italy list.
+/// Real American channels, real logo URLs, from iptv-org's US list. Display names
+/// drop that list's "(1080p)" / "[Geo-blocked]" suffixes, which would read as noise
+/// in a store picture; the stream and logo URLs are untouched.
+///
+/// Order is deliberate: the channel page lists them as given, so the most
+/// recognisable names are the ones in the visible rows of 03_channels, and the
+/// groups spread wide enough to fill its filter-chip row.
 final List<Channel> _channels = [
   _ch(
-      '7 Gold',
-      'https://streamcdnr6-dddfac816632463dac50b21109dc1bb3.msvdn.net/live/S58803518/OOZape6Nxp4H/playlist.m3u8',
-      'https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/7gold.jpg/960px-7gold.jpg',
-      'Entertainment'),
+      'ABC News Live',
+      'https://abcnews-livestreams.akamaized.net/out/v1/42a9b78d0a1f4b6599bbdfb1ae512bc4/abcn-live-01-cmaf-manifest/abcn-live-01-index.m3u8',
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/ABC_News_Live_logo_2021.svg/960px-ABC_News_Live_logo_2021.svg.png',
+      'News'),
   _ch(
-      _playerChannelName,
-      'https://585b674743bbb.streamlock.net/9050/9050/playlist.m3u8',
-      'https://i.imgur.com/y4kNV3Q.png',
-      'Music'),
-  _ch('12 TV Parma', 'https://5929b138b139d.streamlock.net/12TVParma/livestream/playlist.m3u8',
-      'https://i.imgur.com/mBYxWOg.png', 'General'),
-  _ch('50 Canale', 'https://load-balancer.azotosolutions.com/cdnedge37/canale50/playlist.m3u8',
-      'https://i.imgur.com/D3OTRzf.png', 'General'),
-  _ch('111 TV', 'https://5db313b643fd8.streamlock.net/111/111/playlist.m3u8',
-      'https://i.imgur.com/kVREx1Q.png', 'General'),
-  _ch('A2i TV', 'https://stream.sen-gt.com/A2itv/myStream/playlist.m3u8',
-      'https://i.imgur.com/YlDFir7.jpg', 'General'),
+      'CBS News 24/7',
+      'https://jmp2.uk/plu-6350fdd266e9ea0007bedec5.m3u8',
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b0/CBS_News_247_logo.svg/960px-CBS_News_247_logo.svg.png',
+      'News'),
   _ch(
-      'ACI Sport TV',
-      'https://webstream.multistream.it/memfs/e2cb3629-c1a2-495b-b43a-9eb386f04ed8.m3u8',
-      'https://i.imgur.com/U8cHMOt.png',
+      'NBC News Now',
+      'https://d1si3n1st4nkgb.cloudfront.net/10502/88896001/hls/master.m3u8?ads.xumo_channelId=88896001',
+      'https://i.imgur.com/JZt2qh5.png',
+      'News'),
+  _ch(
+      'Fox Weather',
+      'https://aka-live1050.delivery.roku.com/2ff50939-341e-4fa8-becf-718769322f14/t2-origin/out/v1/live.m3u8',
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b9/Fox_Weather_logo.svg/960px-Fox_Weather_logo.svg.png',
+      'Weather'),
+  _ch(
+      'Bloomberg Originals',
+      'https://bloomberg.com/media-manifest/streams/qt.m3u8',
+      'https://jiotvimages.cdn.jio.com/dare_images/images/Bloomberg_Originals.png',
+      'Business'),
+  _ch(
+      'Court TV',
+      'https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01438-ewscrippscompan-courttv-tablo/playlist.m3u8',
+      'https://i.imgur.com/jOKA735.png',
+      'Documentary'),
+  _ch(
+      'Stadium',
+      'https://wurl120sports.global.transmit.live/hls/6865b0ce3b41686108809e5a/v1/stadium_gracenote/vizio_us/latest/main/hls/playlist.m3u8',
+      'https://i.imgur.com/SnZOiER.png',
       'Sports'),
-  _ch('Adnkronos', 'https://5e73cf528f404.streamlock.net/GR_sport/livestream/playlist.m3u8',
-      'https://i.imgur.com/mEoDAf1.png', 'News'),
-  _ch('Alma TV', 'http://151.0.207.99:1935/AlmaTv/AlmaTv/playlist.m3u8',
-      'https://i.imgur.com/MfFOnJp.png', 'Lifestyle'),
-  _ch('AltoAdige TV', 'https://5f204aff97bee.streamlock.net/AltoAdigeTV/livestream/playlist.m3u8',
-      'https://i.imgur.com/yt7JJrn.png', 'General'),
-  _ch('Antenna 2 TV', 'https://58f12ffd2447a.streamlock.net/Antenna2/livestream/playlist.m3u8',
-      'https://i.imgur.com/kNrzk3X.png', 'General'),
   _ch(
-      'Antenna Sicilia',
-      'https://antennasicilialive.cdn.netrw.it/antennasicilialive/hls/ccr/antennasicilia/master.m3u8',
-      'https://upload.wikimedia.org/wikipedia/commons/f/fc/Antennasicilia.png',
-      'General'),
-  _ch('Antenna Sud', 'https://live.antennasudwebtv.it:9443/hls/vod.m3u8',
-      'https://i.imgur.com/Sf0bA4P.png', 'General'),
+      'Tastemade',
+      'https://rakutenaa-tm-intl-aus-rakuten-eu-n1gtg.amagi.tv/playlist/rakutenAA-tm-intl-aus-rakuten-eu/playlist.m3u8',
+      'https://i.imgur.com/xP7Ehn8.png',
+      'Cooking'),
+  _ch('MST3K', 'https://mst3k-roku.amagi.tv/playlist.m3u8',
+      'https://i.imgur.com/2LSdcga.png', 'Series'),
+  _ch(
+      'PBS Kids',
+      'https://livestream.pbskids.org/out/v1/14507d931bbe48a69287e4850e53443c/est.m3u8',
+      'https://i.imgur.com/fg8c9WK.png',
+      'Kids'),
+  _ch(
+      'Cheddar News',
+      'https://hls.livecdn.io/cheddar.com/cheddar/playlist.m3u8',
+      'https://i.imgur.com/tuP9GW8.png',
+      'News'),
+  _ch(
+      'AccuWeather Now',
+      'https://cdn-ue1-prod.tsv2.amagi.tv/linear/amg00684-accuweather-accuweather-plex/playlist.m3u8',
+      'https://i.imgur.com/M8wbVYK.png',
+      'Weather'),
+  _ch(
+      'Law & Crime',
+      'https://a-cdn.klowdtv.com/live3/law_720p/playlist.m3u8',
+      'https://yt3.googleusercontent.com/CRP3YudPa55QypbDnIvuh3erLZTsn2HK8ESR-2fJFFiLJVf7US2CKQELCKK_UowmHA3wCjAdxg=s512-c-k-c0x00ffffff-no-rj',
+      'Documentary'),
+  _ch(
+      'Scripps News',
+      'https://aka-live1050.delivery.roku.com/a48b72c9-5755-4ede-9dac-9e51e4ca5cc8/t2-origin/out/v1/live.m3u8',
+      'https://i.imgur.com/W0Jvi5o.png',
+      'News'),
+  _ch(
+      'Reuters TV',
+      'https://amg00453-reuters-amg00453c1-rakuten-uk-2110.playouts.now.amagi.tv/playlist/amg00453-reuters-reuters-rakutenuk/playlist.m3u8',
+      'https://i.imgur.com/6eQ2nCJ.png',
+      'News'),
+  _ch(
+      'RiffTrax',
+      'https://wurlrifftrax.global.transmit.live/hls/68222b9cbe836edbe6f39e74/playlist.m3u8',
+      'https://i.imgur.com/hM4yKMn.png',
+      'Comedy'),
+  _ch(
+      'Baby Shark TV',
+      'https://newidco-babysharktv-1-us.roku.wurl.tv/playlist.m3u8',
+      'https://i.imgur.com/SbBKr8L.png',
+      'Kids'),
+  _ch('Classic Movies', 'https://jmp2.uk/plu-561c5b0dada51f8004c4d855.m3u8',
+      'https://i.imgur.com/pQJxov2.png', 'Movies'),
+];
+
+/// The other two playlists exist so Home's counts and the playlist rows look like a
+/// real install - 02_playlists was one thin row before. Neither is ever opened, so no
+/// logo of theirs is drawn and no stream of theirs is played.
+final List<Channel> _newsChannels = [
+  _ch(
+      'CBS News New York',
+      'https://cbsn-ny.cbsnstream.cbsnews.com/out/v1/ec3897d58a9b45129a77d67aa247d136/master.m3u8',
+      'https://i.imgur.com/bpc4v0u.png',
+      'News',
+      playlistId: _newsPlaylistId),
+  _ch(
+      'CBS News Los Angeles',
+      'https://cbsn-la.cbsnstream.cbsnews.com/out/v1/57b6c4534a164accb6b1872b501e0028/master.m3u8',
+      'https://i.imgur.com/klULxMV.png',
+      'News',
+      playlistId: _newsPlaylistId),
+  _ch(
+      'CBS News Chicago',
+      'https://cbsn-chi.cbsnstream.cbsnews.com/out/v1/b2fc0d5715d54908adf07f97d2616646/master.m3u8',
+      'https://i.imgur.com/qGbVQir.png',
+      'News',
+      playlistId: _newsPlaylistId),
+  _ch(
+      'CBS News Boston',
+      'https://cbsn-bos.cbsnstream.cbsnews.com/out/v1/589d66ec6eb8434c96c28de0370d1326/master.m3u8',
+      'https://i.imgur.com/9un7R3N.png',
+      'News',
+      playlistId: _newsPlaylistId),
+  _ch(
+      'CBS News Miami',
+      'https://cbsn-mia.cbsnstream.cbsnews.com/out/v1/ac174b7938264d24ae27e56f6584bca0/master.m3u8',
+      'https://i.imgur.com/DExbVa9.png',
+      'News',
+      playlistId: _newsPlaylistId),
+  _ch(
+      'CBS News Bay Area',
+      'https://cbsn-sf.cbsnstream.cbsnews.com/out/v1/dac63c1abb3f4a2dac9f508f44bb072a/master.m3u8',
+      'https://static.wikia.nocookie.net/logopedia/images/1/1a/Logo-cbsn-bayarea-1920x1080.jpg/revision/latest/scale-to-width-down/512',
+      'News',
+      playlistId: _newsPlaylistId),
+  _ch(
+      'CBS News Philly',
+      'https://cbsn-phi.cbsnstream.cbsnews.com/out/v1/5c9ad3e215984b0e9ad845b335216b72/master.m3u8',
+      'https://i.imgur.com/FmtTbNY.png',
+      'News',
+      playlistId: _newsPlaylistId),
+  _ch(
+      'CBS News Detroit',
+      'https://cbsn-det.cbsnstream.cbsnews.com/out/v1/169f5c001bc74fa7a179b19c20fea069/master.m3u8',
+      'https://i.imgur.com/cMels2Y.png',
+      'News',
+      playlistId: _newsPlaylistId),
+  _ch(
+      'Fox Weather KTVU',
+      'https://amg00488-foxdigital-fox2sanfranciscoktvu-vizious-cshim.amagi.tv/playlist/amg00488-foxdigital-fox2sanfranciscoktvu-vizious/playlist.m3u8',
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b9/Fox_Weather_logo.svg/960px-Fox_Weather_logo.svg.png',
+      'Weather',
+      playlistId: _newsPlaylistId),
+  _ch(
+      'Fox Weather WOFL',
+      'https://amg00488-foxdigital-fox35orlandowofl-vizious-i7zzw.amagi.tv/playlist/amg00488-foxdigital-fox35orlandowofl-vizious/playlist.m3u8',
+      'https://i.imgur.com/9zu00TZ.png',
+      'Weather',
+      playlistId: _newsPlaylistId),
+  _ch(
+      'Newsy',
+      'https://547f72e6652371c3.mediapackage.us-east-1.amazonaws.com/out/v1/e3e6e29095844c4ba7d887f01e44a5ef/index.m3u8',
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/Newsy_2021.svg/960px-Newsy_2021.svg.png',
+      'News',
+      playlistId: _newsPlaylistId),
+];
+
+final List<Channel> _moviesChannels = [
+  _ch(
+      'Classic Movie Westerns',
+      'https://jmp2.uk/plu-61f33318210549000806a530.m3u8',
+      'https://images.pluto.tv/channels/61f33318210549000806a530/colorLogoPNG.png',
+      'Movies',
+      playlistId: _moviesPlaylistId),
+  _ch('Classic TV Comedy', 'https://jmp2.uk/plu-5f15e32b297f96000768f928.m3u8',
+      'https://i.imgur.com/wg5I5Fb.png', 'Comedy',
+      playlistId: _moviesPlaylistId),
+  _ch('Classic TV Drama', 'https://jmp2.uk/plu-5f15e3cccf49290007053c67.m3u8',
+      'https://i.imgur.com/XHQxv0x.png', 'Classic',
+      playlistId: _moviesPlaylistId),
+  _ch(
+      'Classic TV Crime Drama',
+      'https://jmp2.uk/plu-61325c4f982acd000723287e.m3u8',
+      'https://images.pluto.tv/channels/61325c4f982acd000723287e/colorLogoPNG.png',
+      'Classic',
+      playlistId: _moviesPlaylistId),
+  _ch(
+      'Classic TV Families',
+      'https://jmp2.uk/plu-61325d18f5166c00081b84e0.m3u8',
+      'https://images.pluto.tv/channels/62e91af00c43540007f2bb43/colorLogoPNG.png',
+      'Classic',
+      playlistId: _moviesPlaylistId),
+  _ch(
+      'ARTFLIX Movie Classics',
+      'https://amogonetworx-artflix-1-nl.samsung.wurl.tv/playlist.m3u8',
+      'https://i.imgur.com/5pOZQB4.png',
+      'Movies',
+      playlistId: _moviesPlaylistId),
+  _ch(
+      'Cinemax Classics',
+      'http://23.237.104.106:8080/USA_5STARMAX/index.m3u8',
+      'https://upload.wikimedia.org/wikipedia/en/thumb/6/66/Cinemax_Classics_Logo.png/960px-Cinemax_Classics_Logo.png',
+      'Movies',
+      playlistId: _moviesPlaylistId),
+  _ch(
+      'TVS Classic Movies',
+      'https://rpn.bozztv.com/gusa/gusa-tvsclassicmovies/index.m3u8',
+      'https://i.imgur.com/st1xMsw.png',
+      'Movies',
+      playlistId: _moviesPlaylistId),
+  _ch(
+      'Doctor Who Classic',
+      'https://bbc-classicdrwho-1-us.roku.wurl.tv/playlist.m3u8',
+      'https://i.imgur.com/JIqJQQM.png',
+      'Series',
+      playlistId: _moviesPlaylistId),
+  _ch(
+      'BET Classics',
+      'https://jmp2.uk/plu-60f85644a9493e0007a1f035.m3u8',
+      'https://images.pluto.tv/channels/60f85644a9493e0007a1f035/colorLogoPNG_1759339662769.png',
+      'Entertainment',
+      playlistId: _moviesPlaylistId),
+  _ch('Classica', 'https://jmp2.uk/plu-5f779951372da90007fd45e8.m3u8',
+      'https://i.imgur.com/bLjmQTU.png', 'Music',
+      playlistId: _moviesPlaylistId),
+  _ch('PBS Nature', 'https://d3mr43kyql7wgk.cloudfront.net/PBS_Nature.m3u8',
+      'https://i.imgur.com/Brry7cZ.png', 'Documentary',
+      playlistId: _moviesPlaylistId),
 ];
 
 /// Pumps frames for [duration] of real time. `pumpAndSettle` is avoided: the
@@ -142,31 +336,51 @@ Future<void> _stage() async {
   await prefs.setString('themeMode', 'dark');
   await prefs.setBool('useMaterialYou', false);
 
-  final playlist = Playlist(
-    id: _playlistId,
-    name: _playlistName,
-    url: 'https://iptv-org.github.io/iptv/countries/it.m3u',
-    channels: _channels,
-  );
-  await prefs.setStringList('playlists', [jsonEncode(playlist.toJson())]);
+  final playlists = [
+    Playlist(
+      id: _playlistId,
+      name: _playlistName,
+      url: 'https://iptv-org.github.io/iptv/countries/us.m3u',
+      channels: _channels,
+    ),
+    Playlist(
+      id: _newsPlaylistId,
+      name: 'News & Weather',
+      url: 'https://iptv-org.github.io/iptv/categories/news.m3u',
+      channels: _newsChannels,
+    ),
+    Playlist(
+      id: _moviesPlaylistId,
+      name: 'Movies & Classics',
+      url: 'https://iptv-org.github.io/iptv/categories/classic.m3u',
+      channels: _moviesChannels,
+    ),
+  ];
+  await prefs.setStringList(
+      'playlists', [for (final p in playlists) jsonEncode(p.toJson())]);
 
-  String id(String name) => _channels.firstWhere((c) => c.name == name).uniqueId;
+  String id(String name) =>
+      _channels.firstWhere((c) => c.name == name).uniqueId;
   await prefs.setStringList('favorites', [
     for (final n in [
-      _playerChannelName,
-      '7 Gold',
-      'ACI Sport TV',
-      'Adnkronos',
-      '111 TV',
-      'AltoAdige TV',
-      'Antenna 2 TV',
+      'ABC News Live',
+      'Fox Weather',
+      'Court TV',
+      'Stadium',
+      'Tastemade',
+      'MST3K',
+      'PBS Kids',
+      'Bloomberg Originals',
     ])
-      id(n),
+      id(n)
   ]);
   await prefs.setStringList('recentlyWatched', [
-    id('Adnkronos'),
-    id('7 Gold'),
-    id('111 TV'),
+    for (final n in [
+      'ABC News Live',
+      'Cheddar News',
+      'Stadium',
+    ])
+      id(n)
   ]);
 }
 
@@ -216,7 +430,10 @@ Future<void> _shots(WidgetTester tester) async {
   await _pumpUntil(tester, () => find.text(_playlistName).evaluate().isNotEmpty,
       timeout: const Duration(seconds: 15),
       what: 'the staged playlist "$_playlistName"');
-  await _shot(tester, '02_playlists');
+  // 3 s, not the default 1.5. Run 47290521024's picture of this page showed a faint
+  // second copy of the navigation icons, which is what a shot taken part-way through
+  // the page transition looks like. Read off that picture, not measured.
+  await _shot(tester, '02_playlists', settle: const Duration(seconds: 3));
 
   // 3. The playlist's channel list.
   await tester.tap(find.text(_playlistName).first);
@@ -224,7 +441,10 @@ Future<void> _shots(WidgetTester tester) async {
       tester, () => find.text(_playerChannelName).evaluate().isNotEmpty,
       timeout: const Duration(seconds: 15),
       what: 'the channel list with "$_playerChannelName"');
-  await _shot(tester, '03_channels', settle: const Duration(seconds: 5));
+  // 8 s, up from 5. This playlist holds 18 channels where it held 13, so more logos
+  // have to arrive from the network before the shot; how many the list actually builds
+  // is not measured. Raise it again if a run comes back with grey placeholders.
+  await _shot(tester, '03_channels', settle: const Duration(seconds: 8));
 
   // 4. The player on a live stream.
   await tester.tap(find.text(_playerChannelName).first);
