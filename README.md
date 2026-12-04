@@ -20,12 +20,12 @@ IPTV / M3U8 player built with Flutter. Watch live TV channels on Android and in 
 
 ## Features
 
-- **M3U8 Playlist Support** — load and play IPTV streams from M3U8 playlists
+- **M3U / M3U8 Playlists** — load and play IPTV streams from M3U or M3U8 playlists
 - **Xtream Codes Support** — login with Xtream credentials for Live, VOD, and Series
-- **IPTV.org Integration** — browse country-based playlists (60+ countries)
+- **iptv-org Integration** — browse the public iptv-org playlists by country, language or category
 - **Favorites** — save channels for quick access from the home screen
 - **Search** — find channels quickly by name
-- **Group Filtering** — filter channels by category or group
+- **Group Filtering** — filter channels by their playlist group
 - **Background Audio** — keep listening when the app is in the background (Android)
 - **Audio Only Mode** — play audio only to save battery and data (Android)
 - **Picture-in-Picture** — auto-PiP when leaving the fullscreen player (Android)
@@ -36,7 +36,7 @@ IPTV / M3U8 player built with Flutter. Watch live TV channels on Android and in 
 
 ## Try it Online
 
-[![Launch tvninja](https://img.shields.io/badge/Launch%20tvninja-3F5189?style=for-the-badge)](https://giuig.github.io/tvninja/)
+[![Launch tvninja](https://img.shields.io/badge/Launch%20tvninja-3F5189?style=for-the-badge&logo=pwa)](https://giuig.github.io/tvninja/)
 
 > Some streams may not work in the browser due to CORS restrictions.
 

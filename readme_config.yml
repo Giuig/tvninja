@@ -12,12 +12,12 @@ build_commands: |
   flutter build apk --release --split-per-abi --no-tree-shake-icons --split-debug-info=build/debug-info
   flutter build web --base-href=/tvninja/ --release
 features:
-  - "**M3U8 Playlist Support** — load and play IPTV streams from M3U8 playlists"
+  - "**M3U / M3U8 Playlists** — load and play IPTV streams from M3U or M3U8 playlists"
   - "**Xtream Codes Support** — login with Xtream credentials for Live, VOD, and Series"
-  - "**IPTV.org Integration** — browse country-based playlists (60+ countries)"
+  - "**iptv-org Integration** — browse the public iptv-org playlists by country, language or category"
   - "**Favorites** — save channels for quick access from the home screen"
   - "**Search** — find channels quickly by name"
-  - "**Group Filtering** — filter channels by category or group"
+  - "**Group Filtering** — filter channels by their playlist group"
   - "**Background Audio** — keep listening when the app is in the background (Android)"
   - "**Audio Only Mode** — play audio only to save battery and data (Android)"
   - "**Picture-in-Picture** — auto-PiP when leaving the fullscreen player (Android)"
@@ -30,6 +30,11 @@ kofi_description: "I make FOSS apps in my free time, a coffee would help me keep
 
 # App icon, floated right of the title in the README.
 icon: metadata/android/en-US/images/icon.png
+
+# The launch button carries the PWA mark. Measured 2026-12-04: the deployed
+# build fires beforeinstallprompt with platforms ["web"], so Chrome offers to
+# install it. See generate_readme.py for why no service worker is involved.
+pwa: true
 
 # The Fastlane metadata files any store listing would serve — the README adds no
 # image files of its own. All four are shown: each is a different screen and none
