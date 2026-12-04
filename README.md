@@ -1,9 +1,22 @@
+<img src="metadata/android/en-US/images/icon.png" alt="tvninja app icon" align="right" width="96">
+
 # tvninja
 
 [![Release](https://img.shields.io/github/v/release/Giuig/tvninja)](https://github.com/Giuig/tvninja/releases/latest)
 
 IPTV / M3U8 player built with Flutter. Watch live TV channels on Android and in the browser with a persistent mini-player experience.
 
+
+<br clear="all">
+
+## Screenshots
+
+<p align="center">
+<img src="metadata/android/en-US/images/phoneScreenshots/01_home.png" alt="Your favorite channels" title="Your favorite channels" width="200">
+<img src="metadata/android/en-US/images/phoneScreenshots/02_playlists.png" alt="Add any M3U playlist" title="Add any M3U playlist" width="200">
+<img src="metadata/android/en-US/images/phoneScreenshots/03_channels.png" alt="Browse your channels" title="Browse your channels" width="200">
+<img src="metadata/android/en-US/images/phoneScreenshots/04_player.png" alt="Play M3U8 streams" title="Play M3U8 streams" width="200">
+</p>
 
 ## Features
 

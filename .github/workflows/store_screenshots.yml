@@ -15,9 +15,15 @@ name: Store screenshots
 # No concurrency block here on purpose: the shared workflow sets its own group, and a
 # caller using the same group would cancel the job it calls.
 #
-# theme-probe is empty on the first run: the test prints the resolved primary colour
-# as `E2E_METRIC theme_primary=<AARRGGBB>`, and that measured value is then filled in
-# here. seed-assert guards the test's copy of the seed colour against lib/main.dart.
+# theme-probe is deliberately off, and this is a known gap rather than a value still
+# to be measured. The first capture run printed `E2E_METRIC theme_primary=ffbac3ff`,
+# so the probe colour would be bac3ff - but run against the captured pictures it
+# finds 410 such pixels on 04_player and none on the other three, against a floor of
+# 500. This app paints its resolved primary only in small accents (indigo on a dark
+# blue-grey surface); decisioninja's pink primary fills 67k-140k pixels a shot, which
+# is the shape the floor assumes. Enabling it here would fail all four correct
+# pictures, so the wallpaper-palette check is left to seed-assert alone, which does
+# catch the seed moving in lib/main.dart.
 on:
   workflow_dispatch:
   pull_request:
